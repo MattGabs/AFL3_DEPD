@@ -131,4 +131,56 @@ class HomeViewModel with ChangeNotifier {
           setLoading(false);
         });
   }
+
+  ApiResponse<List<Country>> countryList = ApiResponse.notStarted();
+  
+  setCountryList(ApiResponse<List<Country>> response) {
+    countryList = response;
+    notifyListeners();
+  }
+
+  Future getCountryList(String query) async {
+    // Allow reloading for new searches
+    setCountryList(ApiResponse.loading());
+    
+    _homeRepo.fetchCountryList(query).then((value) {
+      setCountryList(ApiResponse.completed(value));
+    }).onError((error, _) {
+      setCountryList(ApiResponse.error(error.toString()));
+    });
+  }
+
+  // 2. State for International Cost Results
+  ApiResponse<List<CostInternational>> internationalCostList = ApiResponse.notStarted();
+  
+  setInternationalCostList(ApiResponse<List<CostInternational>> response) {
+    internationalCostList = response;
+    notifyListeners();
+  }
+
+  Future checkInternationalShipmentCost(
+    String originCityId,
+    String destinationCountryId,
+    int weight,
+    String courier,
+  ) async {
+    setLoading(true);
+    setInternationalCostList(ApiResponse.loading());
+    
+    _homeRepo
+        .checkInternationalShipmentCost(
+          originCityId, 
+          destinationCountryId, 
+          weight, 
+          courier
+        )
+        .then((value) {
+          setInternationalCostList(ApiResponse.completed(value));
+          setLoading(false);
+        })
+        .onError((error, _) {
+          setInternationalCostList(ApiResponse.error(error.toString()));
+          setLoading(false);
+        });
+  }
 }

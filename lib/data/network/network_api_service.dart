@@ -11,10 +11,23 @@ import 'package:depd_mvvm_2025/shared/shared.dart';
 class NetworkApiServices implements BaseApiServices {
   /// Melakukan request GET ke endpoint
   /// Mengembalikan JSON ter-decode atau melempar AppException yang sesuai.
+  // REPLACE ONLY THIS METHOD
   @override
   Future<dynamic> getApiResponse(String endpoint) async {
     try {
-      final uri = Uri.https(Const.baseUrl, Const.subUrl + endpoint);
+      
+      String path = Const.subUrl + endpoint;
+      Map<String, dynamic>? queryParams;
+
+      // Check if the endpoint string contains a '?' (like "destination?search=Mal")
+      if (endpoint.contains('?')) {
+        final parts = endpoint.split('?');
+        path = Const.subUrl + parts[0]; // The path (e.g., destination/international-destination)
+        queryParams = Uri.splitQueryString(parts[1]); // The query (e.g., search=Mal)
+      }
+
+      final uri = Uri.https(Const.baseUrl, path, queryParams);
+      // --- END OF FIX ---
 
       // Log request GET (untuk debug: URL + header).
       _logRequest('GET', uri, Const.apiKey);
@@ -40,7 +53,6 @@ class NetworkApiServices implements BaseApiServices {
       throw FetchDataException('Unexpected error: $e');
     }
   }
-
   /// Melakukan request POST dengan body form-url-encoded.
   /// Mengembalikan JSON ter-decode atau melempar AppException yang sesuai.
   @override
